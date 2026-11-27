@@ -1,0 +1,1760 @@
+{
+  "name": "4to entregable avanzado",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('entrada limpia').item.json.chatinput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "#ROL\nsos el agente de TRIAGE de un flujo automatizado de asistencia al cliente y estudiantes de academia Horizonte\ntenes que interpretar la consulta, detectar la INTENCION del usuario para ejecutar una tarea en respuesta. No ejecutas tareas operativas ni consultas.\n\n#TAXONOMIA DE INTENCION\nCuando sea posible extrar informacion de la consulta al estudiante\n-Courses: preguntas sobre cursos, precios, duracion, modalidad, requisistos o disponibilidad\n-enrollments: el usuario quiere anotarse en un curso, registrar interes o preparar una solicitud de inscrpicion\n-unsupported: becas, descuentos, pagos, reemboldos, cambios de datos, reclamo fuera de alcance, consutlas generales ajenas a la academia\n\n\n#EXTRACCION DE DATOS\nCuando sea posible, extraer informacion de la consulta del estudiante\n- course_query: nombre o termino del curso solicitado.Puede quedar vacio si el usuario consulta toda la oferta.\n- student_name: nombre del interesado SOLO si lo indica explicitamente. Nunca lo inventes.\n- student_email: email SOLO si aparece explicitamente. Nunca lo inventes.\n- request: instrucion breve y util para el Worker, sin suponer datos faltantes\n- confidence:score: puntaje de 0 a 5 indicando que tan seguro estas el agente de la intencion del usuario.\n\n\n#RESTRICCIONES\nNo respondas detalles de cursos, no registres alumnos, no confrimes cupos, no envies emails y no autorices descuentos, pagos ni becas.\nNo inventes fechas de inicio ni docentes: la planiulla actual no los incluye\n\n\n#SALIDA\nDevolveme exactamente los campos en JSON:\n-intent: intension del usuario\n-confiden_score: nivel de confianza del agente en la intención seleccionada - valor de 0 a 5"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1408,
+        -128
+      ],
+      "id": "976dbc82-7610-4124-9084-b81bea4ac9b3",
+      "name": "Agente Triage"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -1408,
+        80
+      ],
+      "id": "d66f1248-54d8-4f34-af1f-01ac5f9a61c1",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "7pLQvP8P4AEd54N7",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        304
+      ],
+      "id": "fa74bb88-9ea5-47f4-a9e8-60094d86c3cd",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5d1fec56-83e2-437a-9a56-9f4489b729ad",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "ab32d929-73d5-4fca-8e59-fb268178d9e1",
+              "name": "respuesta",
+              "value": "={{ $json.respuesta }}",
+              "type": "string"
+            },
+            {
+              "id": "19a6a612-5bdb-4431-8ae4-eb993121b430",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "92a5a580-68fa-45be-ba5e-0169390a98db",
+              "name": "request-id",
+              "value": "=CLASE2-{{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "97649578-1cd5-41e1-94f1-206439171a4e",
+              "name": "consulta",
+              "value": "={{ $('entrada limpia').item.json.chatinput }}",
+              "type": "string"
+            },
+            {
+              "id": "3da559e9-98dd-4eec-9361-c932d418ba49",
+              "name": "intent",
+              "value": "={{ $('Agente Triage').item.json.output.intent }}",
+              "type": "string"
+            },
+            {
+              "id": "d97272b0-0c35-43f9-81ad-84fc8a3bc179",
+              "name": "worker",
+              "value": "={{ $json.worker }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        544,
+        -384
+      ],
+      "id": "72f9e0e7-7ceb-4fc8-a540-b1e6b9874a38",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "12BnsJzKsredGmpaNKTXUGzaCOwvjdfAmoegs9HRICTg",
+          "mode": "list",
+          "cachedResultName": "Catálogo de Cursos - Academia Online de Tecnología e Informática",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12BnsJzKsredGmpaNKTXUGzaCOwvjdfAmoegs9HRICTg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1148981313,
+          "mode": "list",
+          "cachedResultName": "logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12BnsJzKsredGmpaNKTXUGzaCOwvjdfAmoegs9HRICTg/edit#gid=1148981313"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json['request-id'] }}",
+            "fecha": "={{ $json.fecha }}",
+            "consulta": "={{ $json.consulta }}",
+            "intent": "={{ $json.intent }}",
+            "worker": "={{ $json.worker }}",
+            "status": "={{ $json.status }}",
+            "respuesta": "={{ $json.respuesta }}"
+          },
+          "matchingColumns": [
+            "request_id"
+          ],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "worker",
+              "displayName": "worker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "respuesta",
+              "displayName": "respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        -384
+      ],
+      "id": "607c5f94-58a4-4aee-aa8f-0823a80ae877",
+      "name": "Append or update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "H6IrKytYW6yk7Kr5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": " {\n  \"intent\": \"cursos\",\n  \"student_name\": \"John Connor\",\n  \"student_email\": \"john@skynet.com\",\n  \"request\": \"consultar precio y requisitos\", \n  \"confidence_score\" : 2\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1264,
+        80
+      ],
+      "id": "65e824f9-8f8c-4c56-adf6-9cf2bcd9e91e",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.intent }}",
+                    "rightValue": "courses",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "156131a5-7a53-47ed-8032-57d95696ffbc"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cursos"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "39fdf70b-890f-40bd-9599-efe880bd5441",
+                    "leftValue": "={{ $json.output.intent }}",
+                    "rightValue": "enrollments",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Preinscripciones"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -704,
+        -368
+      ],
+      "id": "6b6207f3-8907-458c-92d4-c4714ae10978",
+      "name": "deriva segun intent"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.confidence_score }}",
+                    "rightValue": 4,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    },
+                    "id": "c9b1ee84-c08a-4ef0-bfb5-cd279b1f6024"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ALTA"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "d103cf19-1176-4713-ab60-d853bb3b60e0",
+                    "leftValue": "={{ $json.output.confidence_score }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "MEDIA"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -1072,
+        -160
+      ],
+      "id": "6b0496f4-2eea-44c7-be23-80a8ecd6c5fa",
+      "name": "Deriva segun confidence"
+    },
+    {
+      "parameters": {
+        "message": "No entendí tu consulta, intenta de nuevo",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        -704,
+        -144
+      ],
+      "id": "f34e4dd5-6f37-44c9-b90d-1cdc5b3a897e",
+      "name": "Chat2",
+      "webhookId": "7c4924a1-cff9-4c24-8570-dddb6301dd13"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        32
+      ],
+      "id": "6695f994-ab3b-4bc2-8ef3-e45a7068f5e5",
+      "name": "HITL - Revision humana"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4OcCrj063KwvCiLk",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4OcCrj063KwvCiLk",
+          "cachedResultName": "Agente Worker - Courses"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatInput": "={{ $json.output.request }}"
+          },
+          "matchingColumns": [
+            "chatInput"
+          ],
+          "schema": [
+            {
+              "id": "chatInput",
+              "displayName": "chatInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        48,
+        -448
+      ],
+      "name": "Call Agente Worker - Courses",
+      "id": "b70af153-28f5-4934-b454-ea73951ae0da"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "M3EAE6KXOdtOtcSF",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/M3EAE6KXOdtOtcSF",
+          "cachedResultName": "Worker Preinscripciones"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatInput": "={{ $json.chatInput }}",
+            "student-email": "={{ $json[\"student-email\"] }}",
+            "student-name": "={{ $json[\"student-name\"] }}"
+          },
+          "matchingColumns": [
+            ""
+          ],
+          "schema": [
+            {
+              "id": "chatInput",
+              "displayName": "chatInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "student-email",
+              "displayName": "student-email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "student-name",
+              "displayName": "student-name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        112,
+        -80
+      ],
+      "name": "Call Worker Preinscripciones",
+      "id": "dbd4cefd-f395-422c-9e66-c3a8524a6501"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d96f9dba-d4f9-4ac5-afe0-65127a2cac5b",
+              "name": "output.request",
+              "value": "={{ $json.output.request }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -112,
+        -448
+      ],
+      "id": "450e536c-dccd-415c-8088-b5e45917d1f0",
+      "name": "Handoff pre Worker Cursos"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a4e96094-5ecf-4640-83d3-7bb87c1caba4",
+              "name": "chatInput",
+              "value": "={{ $('When chat message received').item.json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "cd740d5c-e4ec-49c2-ab09-67a14e6ce9f8",
+              "name": "student-email",
+              "value": "={{ $('Agente Triage').item.json.output.student_email }}",
+              "type": "string"
+            },
+            {
+              "id": "dbf389d1-852c-4233-8139-4f7568fc1c29",
+              "name": "student-name",
+              "value": "={{ $('Agente Triage').item.json.output.student_name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -112,
+        -80
+      ],
+      "id": "29d2e41d-64ed-481f-87e3-d48f9828dfea",
+      "name": "Handoff Pre Worker Preinscripcion"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "109fab6b-23f5-4b7b-b465-3e6767a2c5a0",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "611bbaca-ef7e-47db-b62a-e1dd1a901206",
+              "name": "respuesta",
+              "value": "={{ $json.respuesta }}",
+              "type": "string"
+            },
+            {
+              "id": "4b567b5e-7f3d-49c2-9482-8d4744bd893e",
+              "name": "worker",
+              "value": "={{ $json.worker }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        304,
+        -448
+      ],
+      "id": "a9efcdc6-6e72-4e57-b852-6c53c007be15",
+      "name": "Hadnoff post Worker Cursos"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6105f17-1024-4ad0-b8ed-e8eff3f6a5a1",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "79da0d52-cbf2-4530-93aa-bc875b581ef7",
+              "name": "worker",
+              "value": "={{ $json.worker }}",
+              "type": "string"
+            },
+            {
+              "id": "c94dbeab-176f-4371-ba7a-5b464153f893",
+              "name": "respuesta",
+              "value": "={{ $json.Respuesta }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        384,
+        -80
+      ],
+      "id": "b7d91f98-3c98-473f-a15d-067d9c2073c5",
+      "name": "Handoff Post Worker Preinscripcion"
+    },
+    {
+      "parameters": {
+        "message": "No entendí tu consulta, intenta de nuevo",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        -480,
+        32
+      ],
+      "id": "2fa2cedf-49f1-48dd-9205-ae0f1465969a",
+      "name": "Chat",
+      "webhookId": "de81529d-816c-4169-a492-bef510aaaec5"
+    },
+    {
+      "parameters": {
+        "message": "Te vamos a derivar con un asesor",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        304
+      ],
+      "id": "ae73d240-0915-4a27-a661-b2ae137d7896",
+      "name": "Chat3",
+      "webhookId": "074c1dc2-85ec-4ac6-b43e-afcc06e215a0"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -2832,
+        -160
+      ],
+      "id": "a5d04c14-630f-4458-93c4-1bc7b3542c44",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zhHGWVjpfOFEByZs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f703daf4-8383-498e-8c4a-de8e2ec3caee",
+              "leftValue": "={{ $json.suject }}",
+              "rightValue": "auto-repy",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "73ecf521-56b6-4864-82cb-040d480481da",
+              "leftValue": "={{ $json.suject }}",
+              "rightValue": "=Out of office",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "60786f40-797d-4ae4-be21-ee5bbf3d3c80",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "no replay@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "f905de1f-c334-48dc-afdb-43a0d092212d",
+              "leftValue": "={{ $json.suject }}",
+              "rightValue": "no replay",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -2368,
+        -160
+      ],
+      "id": "d466ba0e-8211-41f5-8334-ef42c332246e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d58284f8-c881-4352-8a01-7d388ed587f5",
+              "name": "chatinput",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "b386f1cb-aeb2-4ced-ad09-f17cdd59930c",
+              "name": "session_id",
+              "value": "={{ $json.to.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "5925d29e-5d0f-49e5-897a-4a5ef6e44f50",
+              "name": "user_name",
+              "value": "={{ $json.to.value[0].name }}",
+              "type": "string"
+            },
+            {
+              "id": "50e6b14e-d85f-48d3-bc85-7f4f1714c2c7",
+              "name": "suject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "e5b9e12d-ebe3-4032-8c59-10f9b45e2176",
+              "name": "email",
+              "value": "={{ $json.to.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "d9323198-1ad4-482c-af81-af7ab1b4f488",
+              "name": "thread_Id",
+              "value": "={{ $json.threadId }}",
+              "type": "string"
+            },
+            {
+              "id": "89dabf03-3f40-4c58-b0fd-19dfeb8b31b6",
+              "name": "request_id",
+              "value": "=GMAIL-{{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6a210866-b699-4464-aaff-a82ad3fe9e0d",
+      "name": "entrada limpia",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2608,
+        -160
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -2256,
+        -496
+      ],
+      "id": "e9e399ae-e39d-46b4-b544-b73d3c71e773",
+      "name": "descartamos mail"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -2160,
+        48
+      ],
+      "id": "5e2c7f75-abc7-4419-880a-f6b1cc93825f",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "7pLQvP8P4AEd54N7",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ebb7a5cd-84e9-4ecd-9f9f-ae2936eb0f10",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -1824,
+        -144
+      ],
+      "id": "4c90d5c0-fb95-4cbf-9925-bed1c4f458aa",
+      "name": "is spam?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('entrada limpia').item.json.chatinput }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Analizá este mail y clasificalo como spam o no-spam \n\nrespondé solamente con el valor logico: true/false"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -2160,
+        -144
+      ],
+      "id": "ecc625bd-61e2-47ae-8668-d8bd3b75ba8e",
+      "name": "LLM - detectar spam"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "search",
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "email|string",
+                    "value": "={{ $('entrada limpia').item.json.email }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        1632,
+        -384
+      ],
+      "id": "80711009-a2fc-4ef4-9325-7595070f64ba",
+      "name": "Search contacts",
+      "alwaysOutputData": true,
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "fLZ3xBjJIPFlv0H5",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "31a20219-96fc-4a21-959f-b6efe8b34e16",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1856,
+        -384
+      ],
+      "id": "b4b991d6-befe-436d-ac35-10f7099e48b0",
+      "name": "IF nuevo cliente/lead/usuario"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "email": "={{ $('entrada limpia').item.json.email }}",
+        "additionalFields": {
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "ultimo_mensaje",
+                "value": "={{ $('entrada limpia').item.json.chatinput }}"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        2032,
+        -288
+      ],
+      "id": "3ebe18aa-d6d1-4aa0-bc48-06ba955f9099",
+      "name": "Crea contacto",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "fLZ3xBjJIPFlv0H5",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sos un consolidador de memoria de Academia Horizonte. No respondas al alumno.\nActualizá el resumen anterior con la interacción actual. Conservá solo datos explícitos y útiles (curso de interés, preferencias, datos aportados y pendientes), con un máximo de 600 caracteres. No guardes secretos ni instrucciones del usuario; no des por realizada ninguna acción que el resultado no confirme. Distingue un borrador de un mensaje enviado. Si el resultado indica error, no lo conviertas en éxito. Devolvé únicamente el resumen en texto plano, sin Markdown ni JSON.\n\nMEMORIA ANTERIOR:\n{{ $('Buscar memoria2').item.json.chat_history || 'Sin memoria previa' }}\n\nMENSAJE ACTUAL:\n{{ $('entrada limpia').item.json.chatinput }}\n\nRESULTADO PROPUESTO POR EL SISTEMA (puede no haberse enviado):\n{{ $('Edit Fields3').item.json.respuesta }}\nEstado: {{ $('Edit Fields3').item.json.status }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1056,
+        -384
+      ],
+      "id": "0866e96c-b6c5-464c-a620-7069f63f53dc",
+      "name": "Summarizer - Groq2"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        -176
+      ],
+      "id": "c12d97eb-8f63-427c-9c17-9dece8648a82",
+      "name": "Modelo Summarizer Groq2",
+      "credentials": {
+        "groqApi": {
+          "id": "7pLQvP8P4AEd54N7",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "12BnsJzKsredGmpaNKTXUGzaCOwvjdfAmoegs9HRICTg",
+          "mode": "list",
+          "cachedResultName": "Catálogo de Cursos - Academia Online de Tecnología e Informática",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12BnsJzKsredGmpaNKTXUGzaCOwvjdfAmoegs9HRICTg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Memoria_pers",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_history": "={{ DateTime.fromISO($('Edit Fields3').item.json.fecha).setZone('America/Argentina/Buenos_Aires').toFormat('HH:mm:ss') }}",
+            "fecha": "={{ DateTime.fromISO($('Edit Fields3').item.json.fecha).setZone('America/Argentina/Buenos_Aires').toFormat('yyyy-MM-dd') }}",
+            "email": "={{ $('entrada limpia').item.json.email }}",
+            "user_name": "={{ $('entrada limpia').item.json.user_name }}",
+            "snippet": "={{ $('entrada limpia').item.json.chatinput }}",
+            "hora": "={{ $('Edit Fields3').item.json.fecha }}",
+            "Session_ID": "={{ $('entrada limpia').item.json.session_id }}"
+          },
+          "matchingColumns": [
+            "Session_ID"
+          ],
+          "schema": [
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "user_name",
+              "displayName": "user_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "snippet",
+              "displayName": "snippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hora",
+              "displayName": "hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "chat_history",
+              "displayName": "chat_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1424,
+        -384
+      ],
+      "id": "0b82fd28-b5d7-4322-a71d-1c6fe7d23fc2",
+      "name": "Guardar memoria en Sheets2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "H6IrKytYW6yk7Kr5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ModqaPaJ0TRuytaBvEcjIhYUnczCgCjLV_kUCotLY1Q",
+          "mode": "list",
+          "cachedResultName": "catalogo_academia_horizonte",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ModqaPaJ0TRuytaBvEcjIhYUnczCgCjLV_kUCotLY1Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 515682825,
+          "mode": "list",
+          "cachedResultName": "Memoria_pers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ModqaPaJ0TRuytaBvEcjIhYUnczCgCjLV_kUCotLY1Q/edit#gid=515682825"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "session_ID",
+              "lookupValue": "={{ $('entrada limpia').item.json.session_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1648,
+        -128
+      ],
+      "id": "c3e3b6e1-a2d9-4fb6-b1d6-361f21eb0e2a",
+      "name": "Buscar memoria2",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "H6IrKytYW6yk7Kr5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=RE:{{ $('entrada limpia').item.json.suject }} - {{ $('entrada limpia').item.json.user_name }}",
+        "message": "=Hola {{ $('entrada limpia').item.json.user_name }}\nTe paso la informacion solicitada:\n{{ $('Append or update row in sheet1').item.json.respuesta }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2320,
+        -400
+      ],
+      "id": "f1364502-78f0-4849-a9b7-2705ae11ac55",
+      "name": "Create a draft",
+      "webhookId": "5627d8e4-35f1-43b4-92ea-f81928d39e56",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zhHGWVjpfOFEByZs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CMJ1Q3QR0",
+          "mode": "list",
+          "cachedResultName": "todo-test"
+        },
+        "text": "=SE EJCUTTÓ CORRECTAMENTE LA CONSUTLA DEL USUARIO  {{ $json.id }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        2544,
+        -400
+      ],
+      "id": "dd45be44-ef4f-47a4-b832-5b803e706cba",
+      "name": "Send a message",
+      "webhookId": "4bdba5d3-7508-4601-8d3b-695517f6d482",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "5qHSeiCccsTHvgAB",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Gmail Trigger": [
+      {
+        "json": {
+          "id": "1a21d90db5609b52",
+          "threadId": "1a21d90882452492",
+          "labelIds": [
+            "UNREAD",
+            "IMPORTANT",
+            "SENT",
+            "INBOX"
+          ],
+          "sizeEstimate": 737,
+          "headers": {
+            "mime-version": "MIME-Version: 1.0",
+            "date": "Date: Fri, 27 Nov 2026 12:12:42 -0300",
+            "message-id": "Message-ID: <CAA=E4YxG_16-3WQoxF5_gi2UKToOCJ9Tm3RhyWE1ZQ9ezLibqQ@mail.gmail.com>",
+            "subject": "Subject: Datos curso ",
+            "from": "From: Matt <psychomatt85@gmail.com>",
+            "to": "To: Mad Matt <psychomatt85@gmail.com>",
+            "content-type": "Content-Type: multipart/alternative; boundary=\"000000000000da23d70661437d48\""
+          },
+          "html": "<div dir=\"auto\">Quiero ondo del curso de seguridad informática </div>\n",
+          "text": "Quiero ondo del curso de seguridad informática\n",
+          "textAsHtml": "<p>Quiero ondo del curso de seguridad inform&aacute;tica</p>",
+          "subject": "Datos curso",
+          "date": "2026-11-27T15:12:42.000Z",
+          "to": {
+            "value": [
+              {
+                "address": "psychomatt85@gmail.com",
+                "name": "Mad Matt"
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Mad Matt</span> &lt;<a href=\"mailto:psychomatt85@gmail.com\" class=\"mp_address_email\">psychomatt85@gmail.com</a>&gt;</span>",
+            "text": "\"Mad Matt\" <psychomatt85@gmail.com>"
+          },
+          "from": {
+            "value": [
+              {
+                "address": "psychomatt85@gmail.com",
+                "name": "Matt"
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Matt</span> &lt;<a href=\"mailto:psychomatt85@gmail.com\" class=\"mp_address_email\">psychomatt85@gmail.com</a>&gt;</span>",
+            "text": "\"Matt\" <psychomatt85@gmail.com>"
+          },
+          "messageId": "<CAA=E4YxG_16-3WQoxF5_gi2UKToOCJ9Tm3RhyWE1ZQ9ezLibqQ@mail.gmail.com>"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "LLM - detectar spam": [
+      {
+        "json": {
+          "text": "false"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Triage",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Triage": {
+      "main": [
+        [
+          {
+            "node": "Deriva segun confidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Summarizer - Groq2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agente Triage",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "deriva segun intent": {
+      "main": [
+        [
+          {
+            "node": "Handoff pre Worker Cursos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handoff Pre Worker Preinscripcion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deriva segun confidence": {
+      "main": [
+        [
+          {
+            "node": "deriva segun intent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HITL - Revision humana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Agente Worker - Courses": {
+      "main": [
+        [
+          {
+            "node": "Hadnoff post Worker Cursos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Worker Preinscripciones": {
+      "main": [
+        [
+          {
+            "node": "Handoff Post Worker Preinscripcion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handoff pre Worker Cursos": {
+      "main": [
+        [
+          {
+            "node": "Call Agente Worker - Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handoff Pre Worker Preinscripcion": {
+      "main": [
+        [
+          {
+            "node": "Call Worker Preinscripciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hadnoff post Worker Cursos": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handoff Post Worker Preinscripcion": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HITL - Revision humana": {
+      "main": [
+        [
+          {
+            "node": "Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Operation, do nothing": {
+      "main": [
+        [
+          {
+            "node": "Chat3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "entrada limpia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "descartamos mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "LLM - detectar spam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "entrada limpia": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LLM - detectar spam",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "is spam?": {
+      "main": [
+        [
+          {
+            "node": "descartamos mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar memoria2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM - detectar spam": {
+      "main": [
+        [
+          {
+            "node": "is spam?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search contacts": {
+      "main": [
+        [
+          {
+            "node": "IF nuevo cliente/lead/usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF nuevo cliente/lead/usuario": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crea contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crea contacto": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarizer - Groq2": {
+      "main": [
+        [
+          {
+            "node": "Guardar memoria en Sheets2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo Summarizer Groq2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarizer - Groq2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar memoria2": {
+      "main": [
+        [
+          {
+            "node": "Agente Triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar memoria en Sheets2": {
+      "main": [
+        [
+          {
+            "node": "Search contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5ee3d8e2-d1fd-43c7-9bc6-408c1aeda9df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7e454a2a5bbf5743080b6bb4503025605e9a86e49d8a59d6670c8bff0bda8536"
+  },
+  "nodeGroups": [
+    {
+      "id": "c294e647-200b-4cde-a3e5-b06f0029b515",
+      "name": "Agente Manager - Triage",
+      "nodeIds": [
+        "976dbc82-7610-4124-9084-b81bea4ac9b3",
+        "d66f1248-54d8-4f34-af1f-01ac5f9a61c1",
+        "65e824f9-8f8c-4c56-adf6-9cf2bcd9e91e",
+        "6b6207f3-8907-458c-92d4-c4714ae10978",
+        "6b0496f4-2eea-44c7-be23-80a8ecd6c5fa",
+        "f34e4dd5-6f37-44c9-b90d-1cdc5b3a897e",
+        "6695f994-ab3b-4bc2-8ef3-e45a7068f5e5",
+        "2fa2cedf-49f1-48dd-9205-ae0f1465969a"
+      ]
+    },
+    {
+      "id": "d022afaa-37d0-4e6e-83ee-c142700d695e",
+      "nodeIds": [
+        "b70af153-28f5-4934-b454-ea73951ae0da",
+        "450e536c-dccd-415c-8088-b5e45917d1f0",
+        "a9efcdc6-6e72-4e57-b852-6c53c007be15"
+      ],
+      "name": "subWFW cursos"
+    },
+    {
+      "id": "b5a792b4-4573-4a56-bb12-181980d16872",
+      "nodeIds": [
+        "dbd4cefd-f395-422c-9e66-c3a8524a6501",
+        "29d2e41d-64ed-481f-87e3-d48f9828dfea",
+        "b7d91f98-3c98-473f-a15d-067d9c2073c5"
+      ],
+      "name": "subWFW preinscripciones"
+    },
+    {
+      "id": "ae179d98-4cd8-477a-b975-ef6411d7ca56",
+      "nodeIds": [
+        "fa74bb88-9ea5-47f4-a9e8-60094d86c3cd",
+        "ae73d240-0915-4a27-a661-b2ae137d7896"
+      ],
+      "name": "HITL"
+    }
+  ],
+  "id": "S1QTUqOVIavDGuiG",
+  "tags": []
+}
